@@ -1,0 +1,11 @@
+{
+  "name": "@riaos/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RIAos module kernel: module contract, registry, ports/providers, events, audit log.",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "zod": "^3.24.0"
+  }
+}

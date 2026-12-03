@@ -1,0 +1,25 @@
+{
+  "name": "@riaos/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@riaos/core": "workspace:*",
+    "@riaos/module-billing": "workspace:*",
+    "@riaos/module-compensation": "workspace:*",
+    "@riaos/module-compliance": "workspace:*",
+    "@riaos/module-crm": "workspace:*",
+    "@riaos/module-email": "workspace:*",
+    "@riaos/module-onboarding": "workspace:*",
+    "@riaos/module-planning": "workspace:*",
+    "@riaos/module-portfolio-accounting": "workspace:*",
+    "@riaos/module-reminders": "workspace:*",
+    "@riaos/module-tasks": "workspace:*",
+    "fastify": "^5.2.0"
+  }
+}
