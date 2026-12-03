@@ -20,6 +20,10 @@ export interface ModuleContext<TSettings = unknown> {
   auditLog: AuditLog;
   /** Get a provider instance for a port: own ports by local name ("contacts"), others by full id ("crm.contacts"). */
   port<T>(id: string): T;
+  /** Which provider was configured for one of this module's ports. */
+  providerFor(portName: string): string;
+  /** Read a secret by name from the secret store (env in dev). */
+  secret(name: string): string | undefined;
   /** True if the module with this id is enabled. Use before integrating with an optional module. */
   isEnabled(moduleId: string): boolean;
   /** Register an HTTP route mounted under /api/<moduleId>. */

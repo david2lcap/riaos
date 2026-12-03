@@ -10,7 +10,7 @@ describe("RIAos API (default config)", () => {
   it("boots the shipped config and reports module status", async () => {
     const { app } = await buildServer({ config, modules: allModules, logger: quiet });
     const mods = (await app.inject({ url: "/api/modules" })).json() as { id: string; enabled: boolean; status: string }[];
-    expect(mods.filter((m) => m.enabled).map((m) => m.id)).toEqual(["reminders", "tasks"]);
+    expect(mods.filter((m) => m.enabled).map((m) => m.id)).toEqual(["onboarding", "reminders", "tasks"]);
     expect(mods.find((m) => m.id === "portfolio-accounting")).toMatchObject({ enabled: false, status: "planned" });
     await app.close();
   });

@@ -13,11 +13,15 @@ export default defineConfig({
   modules: {
     tasks: { enabled: true, providers: { store: "memory" } },
     reminders: { enabled: true, settings: { lookAheadDays: 3 } },
+    onboarding: {
+      enabled: true,
+      providers: { store: "memory", agreement: "manual", custodian: "schwab-packet" },
+      settings: { inviteTtlDays: 14 },
+    },
 
     // Planned — contracts defined, not implemented yet.
     crm: { enabled: false },
     email: { enabled: false },
-    onboarding: { enabled: false },
     "portfolio-accounting": { enabled: false },
     planning: { enabled: false },
     billing: { enabled: false },

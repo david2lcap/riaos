@@ -1,4 +1,4 @@
-import { defineModule, HttpError } from "@riaos/core";
+import { addDays, defineModule, HttpError, todayIn } from "@riaos/core";
 import type { Task, TaskStore } from "@riaos/module-tasks";
 import { z } from "zod";
 
@@ -16,16 +16,7 @@ const settingsSchema = z.object({
   lookAheadDays: z.number().int().min(0).max(30).default(3),
 });
 
-/** Today's date (YYYY-MM-DD) in the firm's time zone. */
-export function todayIn(timeZone: string, now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-}
-
-export function addDays(isoDate: string, days: number): string {
-  const d = new Date(`${isoDate}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
+export { addDays, todayIn };
 
 export async function buildDigest(
   store: TaskStore,

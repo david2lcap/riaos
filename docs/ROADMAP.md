@@ -7,6 +7,12 @@ Ordered to go where the value is and to unblock later modules. Each phase ends w
 - API server, firm config
 - Tasks and Daily Reminders (reference modules)
 
+## Phase 0.5 — Client Onboarding ✅ (preview)
+- Schwab account-opening intake through a secure client link, with a live checklist of what's missing
+- Encrypted SSNs and account numbers, IMA execution (manual for now), Schwab opening packet
+- Next: client-facing web form, DocuSign, then phase 2 (documents for planning, tax, P&C, estate). See
+  [docs/modules/onboarding.md](modules/onboarding.md)
+
 ## Phase 1 — Platform essentials
 - Postgres persistence (`postgres` providers for task store and audit log)
 - Authentication and roles
@@ -26,9 +32,9 @@ Ordered to go where the value is and to unblock later modules. Each phase ends w
 - Billing: fee schedules, householding, billing runs, custodian fee files
 - Firm Pay: payout rules and statements
 
-## Phase 4 — Planning & onboarding (replaces RightCapital)
+## Phase 4 — Planning (replaces RightCapital)
 - Planning engine: cash flow, retirement projections, Monte Carlo
-- Onboarding workflows, e-signature, account opening and transfers
+- Onboarding phase 2: document collection and structured intake for planning, tax, insurance, estate
 
 ## Phase 5 — Compliance
 - Marketing and correspondence review queue

@@ -88,6 +88,12 @@ export class Kernel {
           return this.ports.get(full) as T;
         },
         isEnabled: (m) => this.isEnabled(m),
+        providerFor: (name) => {
+          const sel = plan.providers.find((p) => p.portName === name);
+          if (!sel) throw new Error(`Module "${id}" has no port "${name}"`);
+          return sel.provider;
+        },
+        secret,
         route: (def) => {
           const fullPath = `/api/${id}${def.path === "/" ? "" : def.path}`;
           this.routes.push({ ...def, moduleId: id, fullPath });

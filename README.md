@@ -13,9 +13,9 @@ and stay on Wealthbox, Black Diamond, RightCapital and the rest until each RIAos
 |---|---|---|---|
 | Tasks | `tasks` | preview | Wealthbox tasks |
 | Daily Reminders | `reminders` | preview | — |
+| Client Onboarding | `onboarding` | preview | — · [docs](docs/modules/onboarding.md) |
 | CRM | `crm` | planned | Wealthbox |
 | Email | `email` | planned | — |
-| Client Onboarding | `onboarding` | planned | — |
 | Portfolio Accounting | `portfolio-accounting` | planned | Black Diamond |
 | Financial Planning | `planning` | planned | RightCapital |
 | Billing | `billing` | planned | Black Diamond billing |
@@ -44,6 +44,8 @@ curl -X POST localhost:4000/api/tasks -H 'content-type: application/json' -H 'x-
 curl "localhost:4000/api/reminders/daily?userId=me"
 curl localhost:4000/api/audit/verify
 ```
+
+The [onboarding docs](docs/modules/onboarding.md) walk through a full account-opening flow.
 
 ## Turning modules on and off
 
