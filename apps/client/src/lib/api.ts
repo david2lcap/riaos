@@ -15,7 +15,7 @@ export class ApiError extends Error {
   }
 }
 
-export function tokenFromPath(pathname = window.location.pathname): string | undefined {
+export function tokenFromPath(pathname = typeof window === "undefined" ? "" : window.location.pathname): string | undefined {
   const m = /\/onboard\/([A-Za-z0-9_-]{20,})\/?$/.exec(pathname);
   return m?.[1];
 }

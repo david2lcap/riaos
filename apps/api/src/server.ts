@@ -15,12 +15,13 @@ export async function buildServer(opts: ServerOptions): Promise<{ app: FastifyIn
   const app = Fastify({ logger: false, bodyLimit: 2 * 1024 * 1024 });
 
   if (opts.clientDist) {
-    await app.register(fastifyStatic, { root: opts.clientDist, prefix: "/onboard/" });
-    // Single-page app: /onboard/<token> isn't a file, so serve index.html for it.
+    await app.register(fastifyStatic, { root: `${opts.clientDist}/assets`, prefix: "/assets/" });
+    // Single-page app: client links (/onboard/<token>) and the advisor workspace (/advisor/...) serve index.html.
+    app.get("/", (_req, reply) => reply.redirect("/advisor"));
     app.setNotFoundHandler((req, reply) => {
       const path = req.url.split("?")[0]!;
-      if (req.method === "GET" && path.startsWith("/onboard/") && !path.slice(9).includes(".")) {
-        return reply.header("cache-control", "no-store").sendFile("index.html");
+      if (req.method === "GET" && /^\/(onboard|advisor)(\/[^.]*)?$/.test(path)) {
+        return reply.header("cache-control", "no-store").sendFile("index.html", opts.clientDist!);
       }
       return reply.status(404).send({ error: "Not found" });
     });
@@ -39,6 +40,7 @@ export async function buildServer(opts: ServerOptions): Promise<{ app: FastifyIn
 
   app.get("/health", async () => ({ ok: true }));
   app.get("/api/modules", async () => kernel.status());
+  app.get("/api/firm", async () => opts.config.firm);
   app.get("/api/audit", async (req) => {
     const q = req.query as Record<string, string | undefined>;
     return kernel.auditLog.list({ module: q.module, subject: q.subject, actor: q.actor });

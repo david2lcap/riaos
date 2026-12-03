@@ -4,9 +4,9 @@ The working hub for AI-assisted financial advisors. TypeScript monorepo, pnpm wo
 
 ## Commands
 - `pnpm check` runs typecheck and all tests. Run it before every commit.
-- `pnpm dev` starts the API on :4000 (serves the built client portal at /onboard).
-- `pnpm build` builds the client portal; `pnpm dev:client` runs it with hot reload on :5173.
-- `pnpm demo` seeds a made-up household on a running API and prints the client link.
+- `pnpm dev` starts the API on :4000 (serves the built web app: advisor workspace at /advisor, client portal at /onboard).
+- `pnpm build` builds the web app (`apps/client`); `pnpm dev:client` runs it with hot reload on :5173.
+- `pnpm demo` seeds a made-up household on a running API and prints the client and advisor links.
 
 ## Rules
 - Modules never import another module's internals. They use `ctx.port("<module>.<port>")`, events, or

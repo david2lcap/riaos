@@ -26,5 +26,5 @@ const invite = await call<{ token: string; url?: string; expiresAt: string }>("P
 
 console.log(`\nDemo case created: ${c.id}`);
 console.log(`Client link (expires ${invite.expiresAt}):\n\n  ${invite.url ?? `${API}/onboard/${invite.token}`}\n`);
-console.log(`Advisor view:  curl -H 'x-riaos-user: demo-advisor' ${API}/api/onboarding${base}`);
+console.log(`Advisor workspace: ${API}/advisor/cases/${c.id}  (sign in as "Demo Advisor")`);
 export {};

@@ -45,8 +45,12 @@ export function ReviewStep({ ctx }: { ctx: StepCtx }) {
       eyebrow="Almost done"
       title="Review & submit"
       lede="Take a quick look. You can edit anything before you submit."
-      continueLabel="Submit to my advisor"
+      continueLabel={ctx.mode === "advisor" ? "Back to case" : "Submit to my advisor"}
       onContinue={async () => {
+        if (ctx.mode === "advisor") {
+          ctx.exit();
+          return false;
+        }
         setAttempted(true);
         if (clientTodo.length || !confirmed) return false;
         await ctx.save((api) => api.submit());
@@ -143,14 +147,14 @@ export function ReviewStep({ ctx }: { ctx: StepCtx }) {
         </dl>
       </section>
 
-      <label className="confirm" data-error={attempted && !confirmed ? "true" : undefined}>
+      {ctx.mode === "client" && <label className="confirm" data-error={attempted && !confirmed ? "true" : undefined}>
         <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
         <span>
           I confirm this information is true and complete to the best of my knowledge.
           {attempted && !confirmed && <span className="field-error" style={{ marginTop: 4 }}>Please confirm to submit</span>}
         </span>
-      </label>
-      {confirmed && clientTodo.length === 0 && (
+      </label>}
+      {ctx.mode === "client" && confirmed && clientTodo.length === 0 && (
         <p className="saved" style={{ marginTop: 12 }}><Check width={14} height={14} /> Ready to submit</p>
       )}
     </StepFrame>

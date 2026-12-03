@@ -34,11 +34,28 @@ export function App() {
   return <Wizard api={api!} initial={load.c} initialChecklist={load.checklist} />;
 }
 
-function Wizard({ api, initial, initialChecklist }: { api: Api; initial: ClientCase; initialChecklist: Checklist }) {
+export function Wizard({
+  api,
+  initial,
+  initialChecklist,
+  mode = "client",
+  onExit = () => {},
+  startAt,
+}: {
+  api: Api;
+  initial: ClientCase;
+  initialChecklist: Checklist;
+  mode?: "client" | "advisor";
+  onExit?: () => void;
+  startAt?: string;
+}) {
   const [c, setC] = useState(initial);
   const [checklist, setChecklist] = useState(initialChecklist);
-  const steps = useMemo(() => buildSteps(c), [c]);
-  const [currentId, setCurrentId] = useState("welcome");
+  const steps = useMemo(() => {
+    const all = buildSteps(c);
+    return mode === "advisor" ? all.filter((s) => s.kind !== "welcome") : all;
+  }, [c, mode]);
+  const [currentId, setCurrentId] = useState(startAt ?? (mode === "advisor" ? steps[0]!.id : "welcome"));
   const [visited, setVisited] = useState<Set<string>>(() => new Set());
   const today = useMemo(todayLocal, []);
 
@@ -75,7 +92,7 @@ function Wizard({ api, initial, initialChecklist }: { api: Api; initial: ClientC
   );
 
   // Once submitted, the client sees the confirmation (and optional selfie).
-  if (c.status !== "collecting") {
+  if (mode === "client" && c.status !== "collecting") {
     return (
       <Shell c={c} steps={null} current={null} onJump={() => {}} checklist={checklist} visited={visited}>
         <DoneStep c={c} api={api} onCase={setC} />
@@ -83,10 +100,10 @@ function Wizard({ api, initial, initialChecklist }: { api: Api; initial: ClientC
     );
   }
 
-  const ctx: StepCtx = { step, case: c, api, today, checklist, steps, save, next, back, goTo, isFirst: index === 0 };
+  const ctx: StepCtx = { step, case: c, api, today, checklist, steps, save, next, back, goTo, isFirst: index === 0, mode, exit: onExit };
 
   return (
-    <Shell c={c} steps={steps} current={step} onJump={goTo} checklist={checklist} visited={visited}>
+    <Shell c={c} steps={steps} current={step} onJump={goTo} checklist={checklist} visited={visited} advisor={mode === "advisor" ? onExit : undefined}>
       <StepView key={step.id} ctx={ctx} resuming={resuming} />
     </Shell>
   );
@@ -113,6 +130,8 @@ function Shell(props: {
   onJump: (id: string) => void;
   checklist: Checklist;
   visited: Set<string>;
+  /** In advisor mode: handler for the "Back to case" link. */
+  advisor?: () => void;
   children: React.ReactNode;
 }) {
   const { steps, current } = props;
@@ -162,7 +181,15 @@ function Shell(props: {
           </div>
         </header>
         <main className="main">
-          <div className="content">{props.children}</div>
+          <div className="content">
+            {props.advisor && (
+              <div className="notice notice-warn" style={{ justifyContent: "space-between", alignItems: "center" }}>
+                <span>You're filling this in on the client's behalf. Every change is logged under your name.</span>
+                <button type="button" className="btn-link" onClick={props.advisor}>Back to case</button>
+              </div>
+            )}
+            {props.children}
+          </div>
         </main>
       </div>
     </div>

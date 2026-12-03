@@ -11,7 +11,8 @@ Ordered to go where the value is and to unblock later modules. Each phase ends w
 - Schwab account-opening intake through a secure client link, with a live checklist of what's missing
 - Encrypted SSNs and account numbers, IMA execution (manual for now), Schwab opening packet
 - Client portal: guided, mobile-friendly form with checks at every step and an optional selfie at the end
-- Next: advisor workspace UI, DocuSign, then phase 2 (documents for planning, tax, P&C, estate). See
+- Advisor workspace: case list, new onboarding, case page with next steps, Schwab packet, fill in for client
+- Next: real sign-in and storage, DocuSign, then phase 2 (documents for planning, tax, P&C, estate). See
   [docs/modules/onboarding.md](modules/onboarding.md)
 
 ## Phase 1 — Platform essentials

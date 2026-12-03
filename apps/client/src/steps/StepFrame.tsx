@@ -20,6 +20,10 @@ export interface StepCtx {
   back(): void;
   goTo(stepId: string): void;
   isFirst: boolean;
+  /** "advisor" when an advisor is filling in on the client's behalf. */
+  mode: "client" | "advisor";
+  /** Leave the wizard (advisor mode). */
+  exit(): void;
 }
 
 /**

@@ -32,17 +32,19 @@ Requires Node 22+ and pnpm 10.
 ```bash
 pnpm install
 pnpm check      # typecheck + tests
-pnpm build      # build the client portal
-pnpm dev        # API + client portal on http://localhost:4000
+pnpm build      # build the web app (advisor workspace + client portal)
+pnpm dev        # API + web app on http://localhost:4000
 ```
 
-In a second terminal, create a demo household and get its client link:
+Open http://localhost:4000/advisor, sign in with any name (development mode), and start a new onboarding.
+Or, in a second terminal, create a demo household and get its client link:
 
 ```bash
 pnpm demo
 ```
 
-Open the link to go through onboarding as the client. To work on the portal with hot reload, run
+Open the link to go through onboarding as the client, then sign in to the advisor workspace as
+"Demo Advisor" to review it, send the agreement and generate the Schwab packet. To work on the web app with hot reload, run
 `pnpm dev:client` (it serves on :5173 and forwards `/api` to :4000) and swap `4000` for `5173` in the link.
 
 Other things to try:

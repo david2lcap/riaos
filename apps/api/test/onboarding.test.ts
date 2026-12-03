@@ -212,4 +212,23 @@ describe("onboarding: advisor → client link → agreement → Schwab packet", 
     expect((await call("PATCH", `${cl}/accounts/${acct.id}`, { ownerIds: [x.id] }, {})).status).toBe(400);
     await app.close();
   });
+
+  it("advisor list carries progress, filters by advisor, and /api/firm answers", async () => {
+    const { app, call } = await setup();
+    const id = (await call("POST", "/api/onboarding/cases", { householdName: "Progress" })).body.id;
+    await call("POST", "/api/onboarding/cases", { householdName: "Someone else's" }, { "x-riaos-user": "advisor-2" });
+    await call("POST", `/api/onboarding/cases/${id}/people`, { firstName: "Pat", lastName: "Doe" });
+
+    const mine = (await call("GET", "/api/onboarding/cases?advisorId=advisor-1")).body;
+    expect(mine.map((c: { householdName: string }) => c.householdName)).toEqual(["Progress"]);
+    expect(mine[0].progress).toMatchObject({ informationComplete: false, readyToOpen: false });
+    expect(mine[0].progress.outstanding.required).toBeGreaterThan(0);
+    expect(mine[0].invite).toBeUndefined();
+    expect((await call("GET", "/api/onboarding/cases")).body).toHaveLength(2);
+
+    const firm = await call("GET", "/api/firm");
+    expect(firm.status).toBe(200);
+    expect(typeof firm.body.name).toBe("string");
+    await app.close();
+  });
 });

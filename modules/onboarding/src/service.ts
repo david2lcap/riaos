@@ -61,8 +61,14 @@ export class OnboardingService {
     return c;
   }
 
+  /** Case views plus a checklist summary, for the advisor's case list. */
   list(filter: { status?: string; advisorId?: string }) {
-    return this.d.store.list(filter).then((cs) => cs.map((c) => this.view(c)));
+    return this.d.store.list(filter).then((cs) =>
+      cs.map((c) => {
+        const cl = this.checklist(c);
+        return { ...this.view(c), progress: { informationComplete: cl.informationComplete, readyToOpen: cl.readyToOpen, outstanding: cl.outstanding } };
+      }),
+    );
   }
 
   view(c: OnboardingCase): OnboardingCaseView {

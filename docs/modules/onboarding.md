@@ -25,6 +25,29 @@ advisor reviews ─► (optional) returns to client to fix ─► sends IMA ─�
 Statuses: `collecting` → `in-review` → `agreement-out` → `ready-to-open` → `submitted` → `complete`
 (or `cancelled`).
 
+## Advisor workspace
+
+`apps/client` also serves the advisor side at `/advisor` (loaded only when an advisor opens it).
+
+- **Case list:** counts for active cases, cases waiting on you, and cases with the client; search; a
+  My cases / Everyone toggle; status and progress for each case. It refreshes every 20 seconds.
+- **New onboarding:** household name, people and accounts on one screen, checked before saving. Creating
+  it makes a client link to copy. Or choose "Fill it in with them now" to go straight into the form.
+- **Case page:** stage tracker, then a card with the next step for the case's status:
+  - collecting: create, replace or revoke the client link.
+  - in review: send the agreement (with an optional fee schedule), or send it back to the client.
+  - agreement out: mark it signed.
+  - ready to open: generate the Schwab opening packet. It opens masked, with a "show full numbers"
+    toggle, Download JSON and Print. Generating it is logged.
+  - submitted: enter the Schwab account numbers to close the case.
+
+  Below the card: people (masked), accounts, the live checklist, and the activity history from the audit
+  log. The client's selfie is the avatar.
+- **Fill in for the client:** the same guided form the client uses, running against advisor routes. A
+  banner makes clear every change is logged under the advisor's name.
+- **Sign-in is a placeholder:** in development, advisors type a name and it's sent as `x-riaos-user`.
+  Real SSO and roles come before any real client data goes in.
+
 ## Client portal
 
 `apps/client` is the client-facing form (React + Vite). The API serves it at `/onboard/<token>`.
