@@ -32,20 +32,27 @@ Requires Node 22+ and pnpm 10.
 ```bash
 pnpm install
 pnpm check      # typecheck + tests
-pnpm dev        # API on http://localhost:4000
+pnpm build      # build the client portal
+pnpm dev        # API + client portal on http://localhost:4000
 ```
 
-Try it:
+In a second terminal, create a demo household and get its client link:
+
+```bash
+pnpm demo
+```
+
+Open the link to go through onboarding as the client. To work on the portal with hot reload, run
+`pnpm dev:client` (it serves on :5173 and forwards `/api` to :4000) and swap `4000` for `5173` in the link.
+
+Other things to try:
 
 ```bash
 curl localhost:4000/api/modules
-curl -X POST localhost:4000/api/tasks -H 'content-type: application/json' -H 'x-riaos-user: me' \
-  -d '{"title":"Q4 review prep","dueDate":"2026-12-05","assigneeId":"me"}'
-curl "localhost:4000/api/reminders/daily?userId=me"
 curl localhost:4000/api/audit/verify
 ```
 
-The [onboarding docs](docs/modules/onboarding.md) walk through a full account-opening flow.
+The [onboarding docs](docs/modules/onboarding.md) walk through the full account-opening flow.
 
 ## Turning modules on and off
 

@@ -1,16 +1,38 @@
 import { HttpError, Kernel, type KernelOptions } from "@riaos/core";
+import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance } from "fastify";
 
-export async function buildServer(opts: KernelOptions): Promise<{ app: FastifyInstance; kernel: Kernel }> {
+export interface ServerOptions extends KernelOptions {
+  /** Built client portal (apps/client/dist). Served at /onboard when given. */
+  clientDist?: string;
+}
+
+export async function buildServer(opts: ServerOptions): Promise<{ app: FastifyInstance; kernel: Kernel }> {
   const kernel = new Kernel(opts);
   await kernel.boot();
 
-  const app = Fastify({ logger: false });
+  // 2 MB leaves room for the optional client selfie (resized in the browser to well under 1 MB).
+  const app = Fastify({ logger: false, bodyLimit: 2 * 1024 * 1024 });
+
+  if (opts.clientDist) {
+    await app.register(fastifyStatic, { root: opts.clientDist, prefix: "/onboard/" });
+    // Single-page app: /onboard/<token> isn't a file, so serve index.html for it.
+    app.setNotFoundHandler((req, reply) => {
+      const path = req.url.split("?")[0]!;
+      if (req.method === "GET" && path.startsWith("/onboard/") && !path.slice(9).includes(".")) {
+        return reply.header("cache-control", "no-store").sendFile("index.html");
+      }
+      return reply.status(404).send({ error: "Not found" });
+    });
+  }
 
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof HttpError) {
       return reply.status(err.status).send({ error: err.message, details: err.details });
     }
+    // Fastify's own client errors (malformed JSON, body too large...) keep their status.
+    const status = (err as { statusCode?: number }).statusCode;
+    if (status && status >= 400 && status < 500) return reply.status(status).send({ error: (err as Error).message });
     opts.logger?.error("unhandled error", { message: (err as Error).message });
     return reply.status(500).send({ error: "Internal error" });
   });

@@ -174,4 +174,42 @@ describe("onboarding: advisor → client link → agreement → Schwab packet", 
     expect((await call("GET", `/api/onboarding/client/${token}`, undefined, {})).status).toBe(404);
     await app.close();
   });
+
+  it("selfie: validates, masks in views, survives submit, readable by advisor", async () => {
+    const { app, call } = await setup();
+    const id = (await call("POST", "/api/onboarding/cases", { householdName: "Patel" })).body.id;
+    const { token } = (await call("POST", `/api/onboarding/cases/${id}/invite`)).body;
+    const cl = `/api/onboarding/client/${token}`;
+    const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
+    expect((await call("PUT", `${cl}/selfie`, { image: "data:text/html;base64,PHNjcmlwdD4=" }, {})).status).toBe(400);
+    expect((await call("PUT", `${cl}/selfie`, { image: `data:image/jpeg;base64,${"A".repeat(1_380_000)}` }, {})).status).toBe(413);
+    const saved = await call("PUT", `${cl}/selfie`, { image: png }, {});
+    expect(saved.status).toBe(200);
+    expect(saved.body.selfie).toMatchObject({ provided: true });
+    expect(saved.raw).not.toContain("iVBORw0KGgo");
+    expect(saved.body.firm).toEqual({ name: "Your Firm" });
+
+    const adv = await call("GET", `/api/onboarding/cases/${id}/selfie`);
+    expect(adv.body.dataUrl).toBe(png);
+    expect((await call("DELETE", `${cl}/selfie`, undefined, {})).body.selfie).toBeUndefined();
+    await app.close();
+  });
+
+  it("clients can't change account type, owners or trustees", async () => {
+    const { app, call } = await setup();
+    const id = (await call("POST", "/api/onboarding/cases", { householdName: "Trust" })).body.id;
+    const base = `/api/onboarding/cases/${id}`;
+    const t = (await call("POST", `${base}/people`, { firstName: "Tom", lastName: "Trustee" })).body.people[0];
+    const x = (await call("POST", `${base}/people`, { firstName: "Eve", lastName: "Else" })).body.people[1];
+    const acct = (await call("POST", `${base}/accounts`, { type: "trust", trust: { trusteeIds: [t.id] } })).body.accounts[0];
+    const { token } = (await call("POST", `${base}/invite`)).body;
+    const cl = `/api/onboarding/client/${token}`;
+
+    const r = await call("PATCH", `${cl}/accounts/${acct.id}`, { trust: { name: "The Trust", trusteeIds: [x.id] } }, {});
+    expect(r.status).toBe(200);
+    expect(r.body.accounts[0].trust).toMatchObject({ name: "The Trust", trusteeIds: [t.id] });
+    expect((await call("PATCH", `${cl}/accounts/${acct.id}`, { ownerIds: [x.id] }, {})).status).toBe(400);
+    await app.close();
+  });
 });

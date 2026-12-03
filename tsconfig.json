@@ -15,5 +15,5 @@
     "verbatimModuleSyntax": true,
     "noEmit": true
   },
-  "include": ["apps/*/src", "apps/*/test", "packages/*/src", "packages/*/test", "modules/*/src", "modules/*/test", "riaos.config.ts"]
+  "include": ["apps/api/src", "apps/api/test", "scripts", "packages/*/src", "packages/*/test", "modules/*/src", "modules/*/test", "riaos.config.ts"]
 }

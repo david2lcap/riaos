@@ -73,7 +73,8 @@ export const personInput = z
     governmentId: opt(
       z.object({
         type: z.enum(["drivers-license", "passport", "state-id"]),
-        number: z.string().min(4).max(30),
+        /** Omit to keep the number already on file. */
+        number: z.string().min(4).max(30).optional(),
         issuer: z.string().min(2),
         issueDate: isoDate.optional(),
         expirationDate: isoDate,
@@ -179,3 +180,5 @@ export const sendAgreementInput = z.object({ feeSchedule: z.string().min(1).opti
 export const openedInput = z
   .object({ custodianAccountNumbers: z.record(z.string(), z.string().min(4)) })
   .strict();
+
+export const selfieInput = z.object({ image: z.string().max(1_400_000) }).strict();

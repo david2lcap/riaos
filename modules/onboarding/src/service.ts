@@ -36,6 +36,8 @@ export interface ServiceDeps {
 
 type Who = "advisor" | "client";
 
+export const MAX_SELFIE_BYTES = 1_000_000;
+
 const ADVISOR_EDITABLE: CaseStatus[] = ["collecting", "in-review", "agreement-out", "ready-to-open"];
 const CLIENT_EDITABLE: CaseStatus[] = ["collecting"];
 
@@ -64,8 +66,9 @@ export class OnboardingService {
   }
 
   view(c: OnboardingCase): OnboardingCaseView {
-    const { invite, ...rest } = c;
+    const { invite, selfie, ...rest } = c;
     const v = mapSealed<OnboardingCaseView>(rest, mask);
+    if (selfie) v.selfie = { provided: true, takenAt: selfie.takenAt };
     if (invite) v.invite = { active: invite.expiresAt >= this.d.now().toISOString(), expiresAt: invite.expiresAt };
     return v;
   }
@@ -144,6 +147,11 @@ export class OnboardingService {
     this.assertEditable(c, who);
     const a = c.accounts.find((x) => x.id === accountId);
     if (!a) throw new HttpError(404, "Account not found on this case");
+    if (who === "client") {
+      // Clients fill in trust details but can't change who the trustees are.
+      if (input.trust) input = { ...input, trust: { ...input.trust, trusteeIds: a.trust?.trusteeIds ?? [] } };
+      if (input.type !== undefined || input.ownerIds !== undefined) throw new HttpError(403, "Account type and owners are set by your advisor");
+    }
     const fields = this.applyAccount(c, a, input);
     return this.commit(c, actor, "account.updated", { accountId, fields });
   }
@@ -197,6 +205,23 @@ export class OnboardingService {
     await this.d.publish("onboarding.case.client-submitted", { caseId: c.id, householdName: c.householdName, advisorId: c.advisorId }, actor);
     await this.d.onClientSubmitted?.(c);
     return c;
+  }
+
+  /** Optional selfie. Allowed until the case completes, so clients can add it after submitting. */
+  async setSelfie(c: OnboardingCase, input: { image: string }, actor: string) {
+    if (c.status === "complete" || c.status === "cancelled") throw new HttpError(409, "This onboarding is closed");
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+=*)$/.exec(input.image);
+    if (!m) throw new HttpError(400, "Selfie must be a JPEG, PNG or WebP image");
+    const bytes = Math.floor((m[2]!.length * 3) / 4);
+    if (bytes > MAX_SELFIE_BYTES) throw new HttpError(413, "That photo is too large");
+    c.selfie = { contentType: m[1]!, data: m[2]!, takenAt: this.d.now().toISOString() };
+    return this.commit(c, actor, "selfie.added", { bytes });
+  }
+
+  async removeSelfie(c: OnboardingCase, actor: string) {
+    if (!c.selfie) throw new HttpError(404, "No selfie on file");
+    delete c.selfie;
+    return this.commit(c, actor, "selfie.removed");
   }
 
   /** Advisor sends the case back to the client to fix or add something. */
@@ -335,8 +360,10 @@ export class OnboardingService {
       if (v === null) delete rec[k];
       else if (k === "ssn") p.ssn = this.d.cipher.seal(v as string);
       else if (k === "governmentId") {
-        const g = v as NonNullable<PersonInput["governmentId"]>;
-        p.governmentId = { ...g, number: this.d.cipher.seal(g.number) };
+        const { number, ...g } = v as NonNullable<PersonInput["governmentId"]>;
+        const sealed = number ? this.d.cipher.seal(number) : p.governmentId?.number;
+        if (!sealed) throw new HttpError(400, "ID number is required");
+        p.governmentId = { ...g, number: sealed };
       } else rec[k] = v;
     }
     return changed;

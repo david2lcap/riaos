@@ -203,12 +203,15 @@ export interface OnboardingCase<V = SealedValue> {
   crmHouseholdId?: string;
   /** accountId -> custodian account number, recorded when accounts open. */
   custodianAccountNumbers?: Record<string, string>;
+  /** Optional photo the client takes at the end so the team can put a face to the name. Not used for ID verification. */
+  selfie?: { contentType: string; data: string; takenAt: string };
   createdAt: string;
   updatedAt: string;
   submittedAt?: string;
 }
 
 /** What API responses return: sealed values masked, invite hash stripped. */
-export type OnboardingCaseView = Omit<OnboardingCase<MaskedValue>, "invite"> & {
+export type OnboardingCaseView = Omit<OnboardingCase<MaskedValue>, "invite" | "selfie"> & {
   invite?: { active: boolean; expiresAt: string };
+  selfie?: { provided: true; takenAt: string };
 };

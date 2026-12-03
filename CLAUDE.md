@@ -4,7 +4,9 @@ The working hub for AI-assisted financial advisors. TypeScript monorepo, pnpm wo
 
 ## Commands
 - `pnpm check` runs typecheck and all tests. Run it before every commit.
-- `pnpm dev` starts the API on :4000.
+- `pnpm dev` starts the API on :4000 (serves the built client portal at /onboard).
+- `pnpm build` builds the client portal; `pnpm dev:client` runs it with hot reload on :5173.
+- `pnpm demo` seeds a made-up household on a running API and prints the client link.
 
 ## Rules
 - Modules never import another module's internals. They use `ctx.port("<module>.<port>")`, events, or
@@ -20,3 +22,5 @@ The working hub for AI-assisted financial advisors. TypeScript monorepo, pnpm wo
 - Never commit secrets or real client data. Use made-up households in tests.
 - New module: add `modules/<id>`, register it in `apps/api/src/modules.ts`, add it to `riaos.config.ts`
   (`enabled: false` until it's ready), and update the README table.
+- The client portal imports `@riaos/module-onboarding/requirements`, `/schemas` and `/types`. Keep those
+  files browser-safe: no Node imports.

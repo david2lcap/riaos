@@ -141,19 +141,23 @@ export const onboardingModule = defineModule<z.infer<typeof settingsSchema>>({
 
     // Contains unmasked SSNs and account numbers. Restrict to ops roles once auth lands.
     advisor("POST", "/packet", (c, r) => svc.generatePacket(c, r.actor));
+    advisor("GET", "/selfie", async (c) => {
+      if (!c.selfie) throw new HttpError(404, "No selfie on file");
+      return { contentType: c.selfie.contentType, dataUrl: `data:${c.selfie.contentType};base64,${c.selfie.data}`, takenAt: c.selfie.takenAt };
+    });
     advisor("POST", "/opened", (c, r) => svc.recordOpened(c, parse(S.openedInput, r.body), r.actor));
 
     // ------------------------------------------------------------ client link routes
     // The token in the URL is the client's credential. Actor is recorded as client:<caseId>.
     type ClientHandler = (c: OnboardingCase, req: RouteRequest, actor: string) => Promise<unknown>;
-    const client = (method: "GET" | "POST" | "PATCH" | "PUT", path: string, fn: ClientHandler) =>
+    const client = (method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE", path: string, fn: ClientHandler) =>
       ctx.route({
         method,
         path: `/client/:token${path}`,
         handler: async (req) => {
           const c = await svc.loadByToken(req.params.token!);
           const out = await fn(c, req, `client:${c.id}`);
-          return { body: isCase(out) ? clientView(svc.view(out)) : out };
+          return { body: isCase(out) ? { ...clientView(svc.view(out)), firm: { name: ctx.firm.name } } : out };
         },
       });
 
@@ -169,6 +173,8 @@ export const onboardingModule = defineModule<z.infer<typeof settingsSchema>>({
     client("PUT", "/profile", (c, r, a) => svc.setProfile(c, parse(S.profileInput, r.body), a, "client"));
     client("PUT", "/trusted-contact", (c, r, a) => svc.setTrustedContact(c, parse(S.trustedContactInput, r.body), a, "client"));
     client("POST", "/submit", (c, _r, a) => svc.clientSubmit(c, a));
+    client("PUT", "/selfie", (c, r, a) => svc.setSelfie(c, parse(S.selfieInput, r.body), a));
+    client("DELETE", "/selfie", (c, _r, a) => svc.removeSelfie(c, a));
   },
 });
 

@@ -25,6 +25,30 @@ advisor reviews ─► (optional) returns to client to fix ─► sends IMA ─�
 Statuses: `collecting` → `in-review` → `agreement-out` → `ready-to-open` → `submitted` → `complete`
 (or `cancelled`).
 
+## Client portal
+
+`apps/client` is the client-facing form (React + Vite). The API serves it at `/onboard/<token>`.
+
+- **One question group per screen.** Each account holder gets four short steps (personal, contact, work and
+  disclosures, photo ID), then one step per account, then the investment profile, trusted contact, and
+  review. A progress rail shows on desktop and a progress bar on mobile. People can jump back to any step.
+- **Checks at every step.** Input masks format SSNs, phones, dates and amounts as people type.
+  Formats are checked on blur. When someone clicks Continue, the **same checklist code the server uses**
+  (`requirements.ts`, imported straight into the browser) runs against their unsaved answers. So the form
+  catches an owner under 18, a PO box home address, an expired ID, beneficiary shares that don't add up to
+  100%, or liquid net worth above total net worth before anything is sent, and it can never disagree with
+  the server. Each step saves when the client continues, and the server validates again.
+- **Sensitive values:** once saved, SSNs and ID and account numbers show as `•••-••-6789` with a
+  "Change" link. They're never sent back to the browser.
+- **Review:** a summary of every section with Edit links, a list of anything still missing with links to fix
+  it, and a confirmation checkbox before submitting.
+- **After submitting:** a "what happens next" timeline and an **optional selfie**. The camera opens with a
+  3-2-1 countdown, the photo is cropped to a 512px square in the browser, and the client can retake or
+  remove it. Phones without camera access fall back to the photo picker. The page says plainly that the
+  photo isn't used for ID verification. The advisor fetches it from `GET /cases/:id/selfie`.
+- Works on phones, follows the system light/dark setting, labels every field for screen readers, and uses
+  `no-referrer` so the link token isn't leaked to other sites.
+
 ## What's collected
 
 | Area | Details |
@@ -54,6 +78,8 @@ before going live.** They're all in one place: `modules/onboarding/src/requireme
   can be revoked, and stop working when the case completes or is cancelled.
 - Clients can only edit while the case is `collecting`. They can't change account types or owners.
 - The opening packet is the only output with full values. Generating it is audited.
+- The optional selfie must be a JPEG, PNG or WebP under 1 MB. Views only show that one exists; the image
+  itself comes only from the advisor route. Production should move it to the documents store.
 
 > ⚠️ Not production-ready yet: storage is in memory and advisor routes use a placeholder header instead
 > of real login. Both are in Phase 1 of the roadmap.
@@ -75,6 +101,7 @@ Advisor routes are under `/api/onboarding/cases`:
 | GET / POST | `/cases` | List (`?status=&advisorId=`) / create `{ householdName }` |
 | GET | `/cases/:id` | Case (masked) |
 | GET | `/cases/:id/checklist` | What's missing |
+| GET | `/cases/:id/selfie` | The client's optional selfie |
 | POST / PATCH / DELETE | `/cases/:id/people[/:personId]` | People |
 | POST / PATCH / DELETE | `/cases/:id/accounts[/:accountId]` | Accounts, beneficiaries, trust, funding |
 | PUT | `/cases/:id/profile`, `/cases/:id/trusted-contact` | |
@@ -86,7 +113,8 @@ Advisor routes are under `/api/onboarding/cases`:
 | POST | `/cases/:id/cancel` | |
 
 Client routes are under `/api/onboarding/client/:token`: `GET`, `GET /checklist`, `POST /people`,
-`PATCH /people/:id`, `PATCH /accounts/:id`, `PUT /profile`, `PUT /trusted-contact`, `POST /submit`.
+`PATCH /people/:id`, `PATCH /accounts/:id` (details only: not type, owners or trustees), `PUT /profile`,
+`PUT /trusted-contact`, `POST /submit`, `PUT` / `DELETE /selfie`.
 
 Events: `onboarding.case.created`, `.case.client-submitted`, `.agreement.signed`, `.case.submitted`,
 `.case.completed` (includes the new account numbers, so a future CRM or portfolio module can pick them up).

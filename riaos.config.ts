@@ -16,7 +16,7 @@ export default defineConfig({
     onboarding: {
       enabled: true,
       providers: { store: "memory", agreement: "manual", custodian: "schwab-packet" },
-      settings: { inviteTtlDays: 14 },
+      settings: { inviteTtlDays: 14, clientPortalUrl: "http://localhost:4000/onboard" },
     },
 
     // Planned — contracts defined, not implemented yet.
